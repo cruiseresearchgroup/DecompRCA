@@ -66,7 +66,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
   </noscript>
 
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&family=STIX+Two+Text:ital@1&display=swap" rel="stylesheet">
 
   <script defer src="static/js/fontawesome.all.min.js"></script>
   <script defer src="static/js/index.js"></script>
@@ -167,20 +167,19 @@
             <div class="fp-grid">
               <div class="fp"></div>
               <div class="fp"></div>
-              <span class="skip-hint">Click to skip <i class="fas fa-forward"></i></span>
             </div>
-            <div class="teaser-narration" data-tone="step">
-              <div class="narr-body">
-                <span class="narr-step"></span>
-                <p class="narr-text"></p>
+            <div class="teaser-narration">
+              <ol class="narr-ticks" aria-label="Animation steps"></ol>
+              <div class="narr-body" aria-live="polite">
+                <p class="narr-text"><b class="narr-step"></b><span class="narr-copy"></span></p>
                 <p class="narr-eq" hidden></p>
               </div>
             </div>
           </div>
           <div class="teaser-controls">
             <button type="button" class="play-btn" aria-label="Pause animation"><i class="fas fa-pause"></i></button>
-            <button type="button" class="ctrl-btn next-btn"><i class="fas fa-step-forward"></i> Next step</button>
-            <button type="button" class="ctrl-btn replay-btn"><i class="fas fa-redo"></i> Replay</button>
+            <button type="button" class="ctrl-btn next-btn"><i class="fas fa-step-forward"></i>Next step</button>
+            <button type="button" class="ctrl-btn replay-btn"><i class="fas fa-redo"></i>Replay</button>
             <span class="teaser-note">Click the animation to skip ahead. Toy example, not taken from a dataset.</span>
           </div>
         </div>
@@ -210,7 +209,7 @@
             <span><i style="background:var(--retr-color)"></i>Retrieval failure (never in the K=15 pool)</span>
             <span><span class="dash"></span>BARO top@1 (best statistical baseline)</span>
           </div>
-          <figcaption class="figure-caption">Multi-signal retriever (K=15) with a <span class="num">gpt-oss-120b</span> reranker, mean of 3 runs. On the microservice benchmarks nearly all errors happen at reranking. On the industrial control systems about a third of true causes are not retrieved, which limits accuracy regardless of the reranker. DK: a short natural-language description of the system.</figcaption>
+          <figcaption class="figure-caption">Multi-signal retriever (K=15) with a <span class="num">gpt-oss-120b</span> reranker, mean of 3 runs. On the microservice benchmarks most errors (72–100%) happen at reranking. On the industrial control systems about a third of true causes are not retrieved, which limits accuracy regardless of the reranker. DK: a short natural-language description of the system.</figcaption>
         </figure>
       </div>
     </div>
@@ -224,7 +223,7 @@
         <div class="column is-four-fifths">
           <h2 class="title is-3">Abstract</h2>
           <div class="content has-text-justified">
-            <p>Identifying the root cause of an anomaly among hundreds of sensors is critical for preventing safety incidents and costly downtime in complex monitored systems. Existing studies evaluate root cause analysis (RCA) methods using top@k accuracy. We show that this metric has a fundamental blind spot: it conflates two failure modes, <em>retrieval failure</em>, where the true cause is never considered, and <em>reranking failure</em>, where it is considered but ranked too low. In this work, we introduce a retrieval–reranking decomposition and audit four well-known benchmarks to expose this blind spot. Our experiments show that, on benchmarks with complex faults, statistical baselines mis-rank the true cause 79–100% of the time, and graph-based methods never clearly beat the best statistical baseline, whether their causal graphs are learned on short fault windows, on retrieved candidate pools guaranteed to contain the cause, or on multi-day normal-operation data. Meanwhile, on simple benchmarks where faults manifest significantly at their origin, retrieval is nearly solved (98–100%). Guided by the decomposition, we build a two-stage pipeline combining a multi-signal retriever with an LLM reranker that, as one fixed configuration, matches or exceeds the best baseline's top@1 accuracy on all six benchmark suites (by up to +12 points), with no causal graph or labeled data required. When all methods rank the same retrieved candidates with the true cause guaranteed present, adding a short system-description document lets the reranker lead the best baseline by +7 to +18 points on every benchmark.</p>
+            <p>Identifying the root cause of an anomaly among hundreds of sensors is critical for preventing safety incidents and costly downtime in complex monitored systems. Existing studies evaluate root cause analysis (RCA) methods using top@k accuracy. We show that this metric has a fundamental blind spot: it conflates two failure modes, <em>retrieval failure</em>, where the true cause is never considered, and <em>reranking failure</em>, where it is considered but ranked too low. In this work, we introduce a retrieval–reranking decomposition and audit four well-known benchmarks to expose this blind spot. Our experiments show that, on industrial CPS benchmarks, the statistical baseline scoring every sensor mis-ranks the true cause 79–100% of the time, and graph-based methods never clearly beat the best statistical baseline, whether their causal graphs are learned on short fault windows, on retrieved candidate pools guaranteed to contain the cause, or on multi-day normal-operation data. Meanwhile, on microservice benchmarks, where each injected fault drives the faulty service's own metric far above its baseline, retrieval is nearly solved (98–100%). Guided by the decomposition, we build a two-stage pipeline combining a multi-signal retriever with an LLM reranker that, as one fixed configuration, matches or exceeds the best baseline's top@1 accuracy on all six benchmark suites (by up to +12 points), with no causal graph or labeled data required. When all methods rank the same retrieved candidates with the true cause guaranteed present, adding a short system-description document lets the reranker lead the best baseline by +7 to +18 points on every benchmark.</p>
           </div>
         </div>
       </div>
@@ -238,6 +237,8 @@
       <h2 class="title is-3 has-text-centered">Retrieval and Reranking</h2>
       <div class="content has-text-justified">
         <p>Any RCA method can be read as two steps: choose a set of candidate sensors, then order them. Statistical methods score every sensor, so their candidate set is complete and their errors come from ranking. Graph-based methods only consider the nodes their learned graph links to the anomaly, so a single missing edge can remove the true cause before ranking begins. Measuring the two steps separately shows which part of a method needs work.</p>
+        <h4>When the root cause looks normal</h4>
+        <p>A root cause enters its faulty state at t<sub>fault</sub>, but the system is detected at t<sub>det</sub>, when the signal of the first sensor is flagged. Each sensor is flagged after its own detection lag δ<sub>i</sub>, and the lag of the root cause can be long. A valve held in place, a damper stuck at its usual position or a sensor bias that its control loop compensates does not raise the cause's own signal above its baseline while the fault propagates to other parts of the process. A detector that looks for rises lags on such a cause, so the system is first detected through its effects and the cause is hidden from magnitude. At t<sub>det</sub> the most anomalous sensors are then symptoms, and neither the order of detection nor the size of the deviation points to the cause. A retriever therefore has to capture the signals such faults do leave, such as a discrete state change, a drop rather than a rise, or the time of the first deviation, and not only the largest deviation.</p>
       </div>
       <div class="overview-figure">
         <img src="static/images/overview.png" width="2543" height="1180" loading="lazy" alt="Pipeline diagram. Stage 1, retrieval: deviation magnitude, earliest onset and state-change detection each nominate sensors, and their union forms the candidate set C. Stage 2, reranking: an LLM reasoner reads per-candidate evidence and an optional domain-knowledge document D and outputs a permutation with the true cause on top. An inset shows how prior methods fail through propagation amplification or graph-quality bottlenecks.">
@@ -245,10 +246,10 @@
       <p class="figure-caption has-text-centered">Stage 1 builds the candidate set C from three signals. Stage 2 reranks C with an LLM given per-candidate evidence and, optionally, a domain-knowledge document D. The same configuration is used for every dataset, without a causal graph or labeled fault data.</p>
       <div class="columns" style="margin-top:1.25rem">
         <div class="column">
-          <div class="signal-card mag"><h4>Deviation magnitude</h4><code>φ_mag</code><p>Normalized shift from the baseline window. Works best when the cause shows the largest change, as in direct faults.</p></div>
+          <div class="signal-card mag"><h4>Deviation magnitude</h4><code>φ_mag</code><p>Largest upward normalized shift from the baseline window. Effective when the cause's own signal rises far above its baseline, as in resource-stress faults.</p></div>
         </div>
         <div class="column">
-          <div class="signal-card ons"><h4>Earliest onset</h4><code>φ_ons</code><p>Time of first deviation, earliest first. Captures temporal order when the deviation at the source is small.</p></div>
+          <div class="signal-card ons"><h4>Earliest onset</h4><code>φ_ons</code><p>Time of first deviation, earliest first. Recovers temporal precedence when the cause deviates early but weakly or downward.</p></div>
         </div>
         <div class="column">
           <div class="signal-card stc"><h4>State change</h4><code>φ_stc</code><p>Whether a discrete sensor leaves its usual state. Aimed at actuator and mode-switch faults, such as a valve forced open.</p></div>
@@ -268,7 +269,7 @@
           <span class="label">Finding 1 · Retrieval</span>
           <div class="big retr">35–64%<small>Retrieval@15</small></div>
           <h3>On industrial control systems, ranking by deviation magnitude leaves a third or more of true causes outside the top 15.</h3>
-          <p class="side-note">On microservices the same signal reaches 98–100%. No single extra signal is best on every system, and combining them raises CPS Retrieval@15 to 63–67%.</p>
+          <p class="side-note">On microservices the same signal reaches 98–100%. No single extra signal is best on every system. Combining them raises SWaT Retrieval@15 from 53% to 67%, leaves WADI at 64%, and on HVAC no signal retrieves most causes.</p>
         </div>
         <div class="column is-7">
           <div class="figure-panel">
@@ -336,13 +337,14 @@
       <div class="columns">
         <div class="column content">
           <h4>Detection and RCA should be designed together</h4>
-          <p>The anomaly detector determines what the retriever can see. Which signal exposes a fault depends on the system (onset on HVAC, state change on SWaT, magnitude on microservices), and a detector that does not match the system limits accuracy however good the reranker is. Benchmarks made of direct faults overstate retrieval coverage for systems where faults propagate.</p>
+          <p>The anomaly detector determines what the retriever can see. A root cause whose own signal does not rise above its baseline can go unflagged long after it fails, so the sensors flagged first are often its effects. Which signal exposes the cause depends on the system (onset and state change on SWaT, magnitude on microservices), and a retriever that looks only for the largest deviation limits accuracy however good the reranker is. Faults propagate in both kinds of system, but each injected microservice fault drives the faulty service's own metric far above its baseline, so such benchmarks overstate retrieval coverage for systems in which the cause's own signal does not rise.</p>
         </div>
         <div class="column content limits">
           <h4>Limitations</h4>
           <ul>
-            <li>The benchmarks with propagating faults are small (14, 36 and 48 scenarios) and only cover water and building systems.</li>
-            <li>The CPS gains assume the detection timestamp is accurate to within 5 minutes. An error of ±5 min lowers retrieval by up to 27 points.</li>
+            <li>The industrial benchmarks are small (14, 36 and 48 scenarios) and only cover water and building systems.</li>
+            <li>Multi-cause attacks count as solved when any one cause is ranked.</li>
+            <li>The SWaT retrieval gains assume the detection timestamp is accurate to within 5 minutes. An error of ±5 min lowers SWaT retrieval by 17–22 points.</li>
             <li>Retriever settings were chosen on the same benchmarks, and the domain document is passed to the reranker as is, without adaptive ingestion.</li>
             <li>The LLM reranker is nondeterministic, so we recommend showing operators a short ranked list with its supporting evidence and keeping a human in the loop.</li>
           </ul>

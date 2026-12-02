@@ -1,6 +1,8 @@
 // Interactive figures for the DecompRCA project page.
 // All numbers are copied from the camera-ready paper (Tables 2-4) and
-// method/results/retrieval_saturation.csv (appendix saturation figure).
+// method/results/retrieval_saturation.csv (appendix saturation figure), except the
+// HVAC onset and state-change curves (corrected Nov 2026): tied first-deviation times are
+// ordered by deviation size instead of sensor name. Ledger and table HVAC rows are unchanged.
 (function () {
   'use strict';
 
@@ -54,13 +56,13 @@
   drawLedger(false);
 
   // ---------------- Saturation explorer ----------------
-  var SAT = {"WADI":{"K":[1,2,3,5,7,10,15,20,25,30,40,50],"mag":[0.286,0.286,0.357,0.357,0.357,0.429,0.643,0.714,0.714,0.786,0.857,0.929],"ons":[0.071,0.071,0.214,0.429,0.5,0.5,0.714,0.714,0.857,0.857,0.857,0.857],"stc":[0.286,0.357,0.357,0.357,0.429,0.429,0.429,0.429,0.429,0.429,0.429,0.429]},"SWaT":{"K":[1,2,3,5,7,10,15,20,25,30,40,50],"mag":[0.167,0.194,0.222,0.333,0.333,0.444,0.528,0.611,0.667,0.75,0.861,0.889],"ons":[0.028,0.111,0.139,0.361,0.528,0.583,0.667,0.806,0.806,0.889,0.889,0.889],"stc":[0.111,0.361,0.361,0.361,0.417,0.417,0.417,0.417,0.417,0.417,0.417,0.417]},"HVAC":{"K":[1,2,3,5,7,10,15,20,25,30,40,50],"mag":[0.0,0.021,0.021,0.208,0.25,0.271,0.354,0.375,0.417,0.438,0.479,0.604],"ons":[0.021,0.042,0.354,0.479,0.521,0.667,0.667,0.667,0.667,0.708,0.771,0.812],"stc":[0.25,0.25,0.25,0.25,0.25,0.25,0.25,0.25,0.25,0.25,0.25,0.25]},"RE1-OB":{"K":[1,2,3,5,7,10,15,20,25,30,40,50],"mag":[0.784,0.904,0.936,0.976,0.992,1.0,1.0,1.0,1.0,1.0,1.0,1.0],"ons":[0.112,0.184,0.28,0.368,0.52,0.736,0.888,0.96,0.984,1.0,1.0,1.0],"stc":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]},"RE1-SS":{"K":[1,2,3,5,7,10,15,20,25,30,40,50],"mag":[0.856,0.952,0.992,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0],"ons":[0.168,0.24,0.32,0.584,0.672,0.8,0.88,0.968,1.0,1.0,1.0,1.0],"stc":[0.12,0.144,0.152,0.152,0.152,0.152,0.152,0.152,0.152,0.152,0.152,0.152]},"RE1-TT":{"K":[1,2,3,5,7,10,15,20,25,30,40,50],"mag":[0.56,0.736,0.832,0.912,0.968,0.976,0.984,0.992,0.992,0.992,0.992,0.992],"ons":[0.0,0.016,0.04,0.048,0.072,0.088,0.16,0.2,0.272,0.392,0.512,0.68],"stc":[0.0,0.016,0.024,0.04,0.04,0.04,0.04,0.04,0.04,0.04,0.04,0.04]}};
-  var DIRECT = 'The cause is usually the metric with the largest deviation, so magnitude alone retrieves it and the other signals add little.';
+  var SAT = {"WADI":{"K":[1,2,3,5,7,10,15,20,25,30,40,50],"mag":[0.286,0.286,0.357,0.357,0.357,0.429,0.643,0.714,0.714,0.786,0.857,0.929],"ons":[0.071,0.071,0.214,0.429,0.5,0.5,0.714,0.714,0.857,0.857,0.857,0.857],"stc":[0.286,0.357,0.357,0.357,0.429,0.429,0.429,0.429,0.429,0.429,0.429,0.429]},"SWaT":{"K":[1,2,3,5,7,10,15,20,25,30,40,50],"mag":[0.167,0.194,0.222,0.333,0.333,0.444,0.528,0.611,0.667,0.75,0.861,0.889],"ons":[0.028,0.111,0.139,0.361,0.528,0.583,0.667,0.806,0.806,0.889,0.889,0.889],"stc":[0.111,0.361,0.361,0.361,0.417,0.417,0.417,0.417,0.417,0.417,0.417,0.417]},"HVAC":{"K":[1,2,3,5,7,10,15,20,25,30,40,50],"mag":[0.0,0.021,0.021,0.208,0.25,0.271,0.354,0.375,0.417,0.438,0.479,0.604],"ons":[0.125,0.167,0.188,0.188,0.188,0.208,0.271,0.271,0.375,0.479,0.75,0.812],"stc":[0.188,0.25,0.25,0.25,0.25,0.25,0.25,0.25,0.25,0.25,0.25,0.25]},"RE1-OB":{"K":[1,2,3,5,7,10,15,20,25,30,40,50],"mag":[0.784,0.904,0.936,0.976,0.992,1.0,1.0,1.0,1.0,1.0,1.0,1.0],"ons":[0.112,0.184,0.28,0.368,0.52,0.736,0.888,0.96,0.984,1.0,1.0,1.0],"stc":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]},"RE1-SS":{"K":[1,2,3,5,7,10,15,20,25,30,40,50],"mag":[0.856,0.952,0.992,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0],"ons":[0.168,0.24,0.32,0.584,0.672,0.8,0.88,0.968,1.0,1.0,1.0,1.0],"stc":[0.12,0.144,0.152,0.152,0.152,0.152,0.152,0.152,0.152,0.152,0.152,0.152]},"RE1-TT":{"K":[1,2,3,5,7,10,15,20,25,30,40,50],"mag":[0.56,0.736,0.832,0.912,0.968,0.976,0.984,0.992,0.992,0.992,0.992,0.992],"ons":[0.0,0.016,0.04,0.048,0.072,0.088,0.16,0.2,0.272,0.392,0.512,0.68],"stc":[0.0,0.016,0.024,0.04,0.04,0.04,0.04,0.04,0.04,0.04,0.04,0.04]}};
+  var DIRECT = 'Each fault drives the faulty service\'s own metric far above its baseline, so magnitude alone retrieves the cause and onset and state change add little.';
   var REGIME = {
-    'WADI': ['Lag-dominated', 'Downstream effects rank above the cause at small K, and magnitude only catches up with a larger budget. Onset gets there with a smaller K.'],
-    'SWaT': ['Lag-dominated', 'Actuator faults are abrupt, so state change gives the biggest gain at small K, and onset passes magnitude from K=5.'],
-    'HVAC': ['Amplitude-suppressed', 'Setpoint drifts are gradual and barely register in magnitude (0.60 even at K=50), while onset reaches 0.67 by K=10.'],
-    'RE1-OB': ['Direct fault', DIRECT], 'RE1-SS': ['Direct fault', DIRECT], 'RE1-TT': ['Direct fault', DIRECT]
+    'WADI': ['Rank-displaced', 'The cause is outranked at K=10 to 20, and magnitude reaches it only at large K. Onset leads here, but not when the three signals share one K=15 budget (0.57 vs. 0.64 for magnitude).'],
+    'SWaT': ['Rank-displaced', 'Binary actuator faults produce abrupt transitions, so state change gives the biggest gain at small K, and onset reaches the cause at a budget up to 20 smaller than magnitude.'],
+    'HVAC': ['Amplitude-suppressed', 'The faults are constant over the whole day, and the cause\'s own signal often does not rise above its baseline (a damper stuck at its usual position, a sensor bias the control loop compensates). No signal retrieves most causes at K=15: magnitude 0.35, onset 0.27, state change 0.25.'],
+    'RE1-OB': ['Magnitude-dominant', DIRECT], 'RE1-SS': ['Magnitude-dominant', DIRECT], 'RE1-TT': ['Magnitude-dominant', DIRECT]
   };
   var SIG = [['mag', 'magnitude', '--sig-mag', ''], ['ons', 'onset', '--sig-ons', '6 4'], ['stc', 'state change', '--sig-stc', '2 3']];
   var cur = 'HVAC', kIdx = 6;
