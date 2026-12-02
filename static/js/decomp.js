@@ -17,14 +17,14 @@
   // ret = Retrieval@15 of the multi-signal retriever; noDK / dk = LLM top@1 (mean of 3 runs);
   // baro = BARO top@1 (best statistical baseline).
   var LEDGER = [
-    { g: 'Industrial control systems' },
+    { g: 'Industrial CPS' },
     { name: 'WADI', n: 14, sys: 'water distribution', ret: 0.64, noDK: 0.333, dk: 0.310, baro: 0.214 },
     { name: 'SWaT', n: 36, sys: 'water treatment', ret: 0.67, noDK: 0.213, dk: 0.148, baro: 0.194 },
     { name: 'HVAC', n: 48, sys: 'building management', ret: 0.63, noDK: 0.153, dk: 0.278, baro: 0.000 },
     { g: 'Microservices (RCAEval)' },
-    { name: 'Online Boutique', n: 125, sys: 'RE1-OB', ret: 0.98, noDK: 0.875, dk: 0.888, baro: 0.784 },
-    { name: 'Sock Shop', n: 125, sys: 'RE1-SS', ret: 1.00, noDK: 0.872, dk: 0.944, baro: 0.856 },
-    { name: 'Train Ticket', n: 125, sys: 'RE1-TT', ret: 0.91, noDK: 0.653, dk: 0.685, baro: 0.560 }
+    { name: 'RE1-OB', n: 125, sys: 'Online Boutique', ret: 0.98, noDK: 0.875, dk: 0.888, baro: 0.784 },
+    { name: 'RE1-SS', n: 125, sys: 'Sock Shop', ret: 1.00, noDK: 0.872, dk: 0.944, baro: 0.856 },
+    { name: 'RE1-TT', n: 125, sys: 'Train Ticket', ret: 0.91, noDK: 0.653, dk: 0.685, baro: 0.560 }
   ];
   var ledger = document.getElementById('ledger');
   var bars = [];
@@ -33,12 +33,17 @@
       var h = document.createElement('div'); h.className = 'group'; h.textContent = d.g; ledger.appendChild(h); return;
     }
     var row = document.createElement('div'); row.className = 'row';
-    row.innerHTML = '<div class="name">' + d.name + '<span>' + d.sys + ' · n=' + d.n + '</span></div>' +
+    row.innerHTML = '<div class="name" title="' + d.sys + '">' + d.name + ' <span>(' + d.n + ')</span></div>' +
       '<div class="bar" role="img"><i class="hit"></i><i class="rr"></i><i class="rt"></i>' +
       '<span class="baro" title="BARO top@1 ' + d.baro.toFixed(3) + '"></span></div>';
     ledger.appendChild(row);
     bars.push({ d: d, el: row.querySelector('.bar') });
   });
+  var axis = document.createElement('div'); axis.className = 'row axis-row';
+  axis.innerHTML = '<div class="name"></div><div class="axis">' +
+    [0, 25, 50, 75, 100].map(function (v) { return '<span style="left:' + v + '%">' + v + '</span>'; }).join('') +
+    '<em>Share of scenarios (%)</em></div>';
+  ledger.appendChild(axis);
   function drawLedger(useDK) {
     bars.forEach(function (b) {
       var d = b.d, hit = useDK ? d.dk : d.noDK, rr = Math.max(0, d.ret - hit), rt = 1 - d.ret;

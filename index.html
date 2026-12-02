@@ -194,22 +194,24 @@
           <div class="term k"><b>Rerank@k</b><small>given that it is, is it in the top k?</small></div>
         </div>
 
-        <figure class="figure-panel">
-          <div class="figure-head">
-            <h3>Breakdown of top@1 errors by stage</h3>
-            <div class="seg" role="group" aria-label="Reranker configuration">
-              <button type="button" id="dk-off" aria-pressed="true">LLM, no DK</button>
-              <button type="button" id="dk-on" aria-pressed="false">LLM, with DK</button>
+        <figure class="stage-fig">
+          <div class="stage-top">
+            <div class="stage-switch">
+              <span>Reranker</span>
+              <div class="switch-group" role="group" aria-label="Reranker configuration">
+                <button type="button" id="dk-off" aria-pressed="true">without DK</button>
+                <button type="button" id="dk-on" aria-pressed="false">with DK</button>
+              </div>
             </div>
+            <ul class="stage-key">
+              <li><i class="k-hit"></i>Correct at top@1</li>
+              <li><i class="k-rr"></i>Reranking failure</li>
+              <li><i class="k-rt"></i>Retrieval failure</li>
+              <li><i class="k-baro"></i>BARO top@1</li>
+            </ul>
           </div>
           <div class="ledger" id="ledger"></div>
-          <div class="legend">
-            <span><i style="background:var(--hit-color)"></i>Correct at top@1</span>
-            <span><i style="background:var(--rerank-color)"></i>Reranking failure (retrieved, ranked too low)</span>
-            <span><i style="background:var(--retr-color)"></i>Retrieval failure (never in the K=15 pool)</span>
-            <span><span class="dash"></span>BARO top@1 (best statistical baseline)</span>
-          </div>
-          <figcaption class="figure-caption">Multi-signal retriever (K=15) with a <span class="num">gpt-oss-120b</span> reranker, mean of 3 runs. On the microservice benchmarks most errors (72–100%) happen at reranking. On the industrial control systems about a third of true causes are not retrieved, which limits accuracy regardless of the reranker. DK: a short natural-language description of the system.</figcaption>
+          <figcaption class="stage-caption"><b>Breakdown of top@1 errors by stage.</b> Share of scenarios in which the true cause is ranked first (correct), retrieved into the K=15 pool but ranked too low (reranking failure), or never retrieved (retrieval failure). Multi-signal retriever with a gpt-oss-120b reranker, mean of 3 runs. The vertical line marks the top@1 of BARO, the best statistical baseline. DK: a short natural-language description of the system.</figcaption>
         </figure>
       </div>
     </div>
@@ -244,15 +246,15 @@
         <img src="static/images/overview.png" width="2543" height="1180" loading="lazy" alt="Pipeline diagram. Stage 1, retrieval: deviation magnitude, earliest onset and state-change detection each nominate sensors, and their union forms the candidate set C. Stage 2, reranking: an LLM reasoner reads per-candidate evidence and an optional domain-knowledge document D and outputs a permutation with the true cause on top. An inset shows how prior methods fail through propagation amplification or graph-quality bottlenecks.">
       </div>
       <p class="figure-caption has-text-centered">Stage 1 builds the candidate set C from three signals. Stage 2 reranks C with an LLM given per-candidate evidence and, optionally, a domain-knowledge document D. The same configuration is used for every dataset, without a causal graph or labeled fault data.</p>
-      <div class="columns" style="margin-top:1.25rem">
+      <div class="columns signals">
         <div class="column">
-          <div class="signal-card mag"><h4>Deviation magnitude</h4><code>φ_mag</code><p>Largest upward normalized shift from the baseline window. Effective when the cause's own signal rises far above its baseline, as in resource-stress faults.</p></div>
+          <div class="signal-box"><h4>Deviation magnitude <span class="sym"><i>ϕ</i><sub>mag</sub></span></h4><p>Largest upward normalized shift from the baseline window. Effective when the cause's own signal rises far above its baseline, as in resource-stress faults.</p></div>
         </div>
         <div class="column">
-          <div class="signal-card ons"><h4>Earliest onset</h4><code>φ_ons</code><p>Time of first deviation, earliest first. Recovers temporal precedence when the cause deviates early but weakly or downward.</p></div>
+          <div class="signal-box"><h4>Earliest onset <span class="sym"><i>ϕ</i><sub>ons</sub></span></h4><p>Time of first deviation, earliest first. Recovers temporal precedence when the cause deviates early but weakly or downward.</p></div>
         </div>
         <div class="column">
-          <div class="signal-card stc"><h4>State change</h4><code>φ_stc</code><p>Whether a discrete sensor leaves its usual state. Aimed at actuator and mode-switch faults, such as a valve forced open.</p></div>
+          <div class="signal-box"><h4>State change <span class="sym"><i>ϕ</i><sub>stc</sub></span></h4><p>Whether a discrete sensor leaves its usual state. Aimed at actuator and mode-switch faults, such as a valve forced open.</p></div>
         </div>
       </div>
     </div>
